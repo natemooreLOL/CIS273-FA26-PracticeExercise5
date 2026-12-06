@@ -21,28 +21,128 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
 
     public void Add(int key, T value)
     {
-        throw new NotImplementedException(); 
+        if(IsEmpty)
+        {
+            Root = new BinarySearchTreeNode<T>(key,value);
+            Count++;
+        }
+        else
+        {
+            AddRecursive(key, value, Root);
+        }
+
     }
 
     private void AddRecursive(int key, T value, BinarySearchTreeNode<T> parent) 
     {
-        throw new NotImplementedException(); 
+        if(key < parent.Key)
+        {
+            if(parent.Left == null)
+            {
+                var newNode = new BinarySearchTreeNode<T>(key,value);
+                parent.Left = newNode;
+                newNode.Parent = parent;
+                Count++;
+            }
+            else
+            {
+                AddRecursive(key, value, parent.Left);
+            }
+        }
+        else if(key > parent.Key)
+        {
+            if(parent.Right == null)
+            {
+                var newNode = new BinarySearchTreeNode<T>(key,value);
+                parent.Right = newNode;
+                newNode.Parent = parent;
+                Count++;
+            }
+            else
+            {
+                AddRecursive(key, value, parent.Right);
+            }
+        }
+        else
+        {
+            parent.Value = value;
+        }
     }
 
     public void Clear()
     {
-        throw new NotImplementedException(); 
+        Root = null;
+        Count = 0;
     }
 
     public void Remove(int key)
     {
+        var nodeToRemove = GetNode(key);
+        if(nodeToRemove == null)
+        {
+            throw new KeyNotFoundException();
+        }
+        Remove(nodeToRemove);
+    }
 
-        throw new NotImplementedException();
+    private void Remove(BinarySearchTreeNode<T> nodeToRemove)
+    {
+        var parent = nodeToRemove.Parent;
+
+        if(nodeToRemove.Left == null && nodeToRemove.Right == null)
+        {
+            Count--;
+            if (parent == null)
+            {
+                Root = null;
+                return;
+            }
+            if(parent.Left == nodeToRemove)
+            {
+                parent.Left = null;
+                return;
+            }
+            if(parent.Right == nodeToRemove)
+            {
+                parent.Right = null;
+                return;
+            }
+        }
+        if(nodeToRemove.Left == null || nodeToRemove.Right == null)
+        {
+            Count--;
+
+            var child = nodeToRemove.Left ?? nodeToRemove.Right;
+            child.Parent = parent;
+            if(parent == null)
+            {
+                Root = child;
+                return;
+            }
+            if (parent.Left == nodeToRemove)
+            {
+                parent.Left = child;
+            }
+            else
+            {
+                parent.Right = child;
+            }
+            return;
+        }
+        BinarySearchTreeNode<T> successor = GetNode(NextKey(nodeToRemove.Key).Value);
+        nodeToRemove.Key = successor.Key;
+        nodeToRemove.Value = successor.Value;
+        Remove(successor);
     }
 
     public T Search(int key)
     {
-        throw new NotImplementedException();
+        var node = GetNode(key);
+        if(node is null)
+        {
+            throw new KeyNotFoundException();
+        }
+        return node.Value;
     }
 
     public void Update(int key, T value)
@@ -52,12 +152,31 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
 
     private BinarySearchTreeNode<T>? GetNode(int key)
     {
-        throw new NotImplementedException(); 
+        if (IsEmpty)
+        {
+            return null;
+        }
+        return GetNodeRecursive(key, Root);
     }
 
     private BinarySearchTreeNode<T>? GetNodeRecursive(int key, BinarySearchTreeNode<T>? node) 
     {
-        throw new NotImplementedException(); 
+        if(node is null)
+        {
+            return null;
+        }
+        if(key == node.Key)
+        {
+            return node;
+        }
+        if(key < node.Key)
+        {
+            return GetNodeRecursive(key, node.Left);
+        }
+        else
+        {
+            return GetNodeRecursive(key, node.Right);
+        }
     }
 
     public bool Contains(int key)
@@ -67,20 +186,59 @@ public class BinarySearchTree<T> : IBinarySearchTree<T>
 
      public List<int> InOrderKeys {
         get {
-            throw new NotImplementedException(); 
+            var keys = new List<int>();
+            InOrderKeyRecursive(Root,keys);
+            return keys;
         }
     }
 
     private void InOrderKeyRecursive(BinarySearchTreeNode<T>? node, List<int> keys)
     {
-        throw new NotImplementedException(); 
-
+        if(node is null)
+        {
+            return;
+        }
+        InOrderKeyRecursive(node.Left, keys);
+        keys.Add(node.Key);
+        InOrderKeyRecursive(node.Right, keys);
     }
 
-    public List<int> PreOrderKeys => throw new NotImplementedException();
-
-    public List<int> PostOrderKeys => throw new NotImplementedException();
-
+    public List<int> PreOrderKeys
+    {
+        get {
+            var keys = new List<int>();
+            PreOrderKeyRecursive(Root,keys);
+            return keys;
+        }
+    }
+    private void PreOrderKeyRecursive(BinarySearchTreeNode<T>? node, List<int> keys)
+    {
+        if(node is null)
+        {
+            return;
+        }
+        keys.Add(node.Key);
+        InOrderKeyRecursive(node.Left, keys);
+        InOrderKeyRecursive(node.Right, keys);
+    }
+    public List<int> PostOrderKeys
+    {
+        get {
+            var keys = new List<int>();
+            PostOrderKeyRecursive(Root,keys);
+            return keys;
+        }
+    }
+    private void PostOrderKeyRecursive(BinarySearchTreeNode<T>? node, List<int> keys)
+    {
+        if(node is null)
+        {
+            return;
+        }
+        InOrderKeyRecursive(node.Left, keys);
+        InOrderKeyRecursive(node.Right, keys);
+        keys.Add(node.Key);
+    }
     
 
     /* ADVANCED METHODS and PROPERTIES */ 
